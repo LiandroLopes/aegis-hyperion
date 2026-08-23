@@ -1,0 +1,19 @@
+{
+  "version": "5.0-hyperion",
+  "system_name": "A.E.G.I.S. Hyperion",
+  "llm_provider": "deepseek",
+  "api_key": "",
+  "custom_base_url": "",
+  "custom_model": "",
+  "hitl_enabled": true,
+  "max_context_turns": 40,
+  "use_voice": true,
+  "tts_engine": "auto",
+  "edge_tts_voice": "pt-BR-AntonioNeural",
+  "web_port": 8000,
+  "web_host": "0.0.0.0",
+  "memory_db_path": ".aegis_memory.db",
+  "workspace_dir": "workspace",
+  "auto_refine_prompts": true,
+  "pipeline_profile": "lean_dev"
+}

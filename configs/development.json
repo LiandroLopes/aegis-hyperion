@@ -1,0 +1,19 @@
+{
+  "version": "5.0-hyperion",
+  "system_name": "A.E.G.I.S. Hyperion",
+  "llm_provider": "ollama",
+  "api_key": "",
+  "custom_base_url": "http://localhost:11434/v1",
+  "custom_model": "llama3.1",
+  "hitl_enabled": false,
+  "max_context_turns": 40,
+  "use_voice": true,
+  "tts_engine": "auto",
+  "edge_tts_voice": "pt-BR-AntonioNeural",
+  "web_port": 8000,
+  "web_host": "0.0.0.0",
+  "memory_db_path": ".aegis_memory.db",
+  "workspace_dir": "workspace",
+  "auto_refine_prompts": true,
+  "pipeline_profile": "lean_dev"
+}

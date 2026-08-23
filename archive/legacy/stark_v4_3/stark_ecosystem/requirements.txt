@@ -1,0 +1,21 @@
+# Dependências do ecossistema STARK
+openai>=1.40.0        # cliente unificado (DeepSeek e Ollama são compatíveis com OpenAI)
+requests>=2.31.0      # chamadas HTTP (Home Assistant, Telegram, Pushover)
+psutil>=5.9.0         # monitoramento de CPU/RAM
+pytest>=7.4.0         # executado pelo OpsTester para testes
+comtypes>=1.2.0       # voz SAPI no Windows (opcional, instalado via pip em Windows)
+edge-tts>=6.1.0       # vozes neurais naturais da Microsoft em PT-BR (grátis, sem API key)
+playwright>=1.40.0
+
+# API web (--web)
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+pydantic>=2.0.0
+websockets>=12.0
+
+# Segurança pura em Python (fallbacks nativos)
+cryptography>=42.0.0
+Pillow>=10.0.0
+
+# Configuração (.env)
+python-dotenv>=1.0.0

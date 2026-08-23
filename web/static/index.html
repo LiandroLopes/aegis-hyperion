@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A.E.G.I.S. HYPERION — Gold Standard Multi-Agent OS</title>
+    <style>
+        :root {
+            --bg: #07090e;
+            --card-bg: rgba(13, 19, 33, 0.85);
+            --border: rgba(0, 240, 255, 0.2);
+            --primary: #00f0ff;
+            --accent: #7000ff;
+            --success: #00ff88;
+            --text: #e2e8f0;
+            --text-dim: #64748b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); overflow-x: hidden; min-height: 100vh; }
+        
+        /* Grid Layout */
+        .layout {
+            display: grid;
+            grid-template-columns: 320px 1fr 380px;
+            height: 100vh;
+            gap: 16px;
+            padding: 16px;
+        }
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+        }
+        .panel-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 240, 255, 0.03);
+        }
+
+        /* Arc Reactor Canvas */
+        .reactor-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        #reactorCanvas { width: 180px; height: 180px; }
+        .system-status { margin-top: 10px; font-size: 12px; color: var(--success); font-weight: 600; letter-spacing: 1px; }
+
+        /* Agent Swarm List */
+        .agents-list { flex: 1; overflow-y: auto; padding: 12px; }
+        .agent-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+        .agent-card.active {
+            border-color: var(--primary);
+            background: rgba(0, 240, 255, 0.08);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+        }
+        .agent-name { font-size: 13px; font-weight: 600; color: #fff; }
+        .agent-role { font-size: 11px; color: var(--text-dim); }
+        .agent-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(0,255,136,0.1); color: var(--success); }
+
+        /* Main Workspace */
+        .workspace { display: flex; flex-direction: column; gap: 16px; }
+        .terminal-panel { flex: 1; background: #030508; border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+        .terminal-logs { flex: 1; padding: 16px; overflow-y: auto; font-family: 'Consolas', 'Courier New', monospace; font-size: 13px; line-height: 1.6; color: #a5b4fc; }
+        .log-entry { margin-bottom: 6px; }
+        .log-thought { color: var(--primary); }
+        .log-tool { color: #f59e0b; }
+        .log-success { color: var(--success); }
+        
+        .input-bar {
+            padding: 14px;
+            background: rgba(0,0,0,0.4);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+        }
+        .input-bar input {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+        .input-bar input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0,240,255,0.3); }
+        .btn-send {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            color: #fff;
+            padding: 0 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-send:hover { opacity: 0.9; }
+
+        /* Telemetry & DAG Stages */
+        .stage-box {
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+            border-left: 3px solid var(--border);
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+        .stage-box.active { border-left-color: var(--primary); background: rgba(0, 240, 255, 0.05); }
+        .stage-box.done { border-left-color: var(--success); }
+        .stage-title { font-weight: 700; color: #fff; margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar Esquerda -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>A.E.G.I.S. HYPERION</span>
+                <span style="color:var(--success);">v5.0</span>
+            </div>
+            <div class="reactor-container">
+                <canvas id="reactorCanvas" width="180" height="180"></canvas>
+                <div class="system-status">● SISTEMA OPERACIONAL ATIVO</div>
+            </div>
+            <div class="panel-header">ENXAME DE AGENTES (13)</div>
+            <div class="agents-list">
+                <div class="agent-card" id="agent-orchestrator"><span class="agent-name">PrimeDirector</span><span class="agent-badge">Orquestrador</span></div>
+                <div class="agent-card" id="agent-architect"><span class="agent-name">SystemArchitect</span><span class="agent-badge">Arquitetura</span></div>
+                <div class="agent-card" id="agent-dev"><span class="agent-name">HyperDev</span><span class="agent-badge">Engenharia</span></div>
+                <div class="agent-card" id="agent-qa"><span class="agent-name">QASentry</span><span class="agent-badge">Testes Pytest</span></div>
+                <div class="agent-card" id="agent-reviewer"><span class="agent-name">CodeReviewer</span><span class="agent-badge">Auditoria</span></div>
+                <div class="agent-card" id="agent-sec"><span class="agent-name">SecuritySentinel</span><span class="agent-badge">Segurança</span></div>
+                <div class="agent-card" id="agent-forensic"><span class="agent-name">ForensicInvestigator</span><span class="agent-badge">Perícia</span></div>
+                <div class="agent-card" id="agent-devops"><span class="agent-name">CloudOpsEngineer</span><span class="agent-badge">DevOps/Docker</span></div>
+                <div class="agent-card" id="agent-doc"><span class="agent-name">DocEngine</span><span class="agent-badge">Documentador</span></div>
+                <div class="agent-card" id="agent-data"><span class="agent-name">DataScientist</span><span class="agent-badge">Analytics</span></div>
+                <div class="agent-card" id="agent-watchdog"><span class="agent-name">SystemWatchdog</span><span class="agent-badge">Monitor</span></div>
+                <div class="agent-card" id="agent-iot"><span class="agent-name">EdgeBridge</span><span class="agent-badge">IoT/Telegram</span></div>
+                <div class="agent-card" id="agent-research"><span class="agent-name">ResearchAnalyst</span><span class="agent-badge">Pesquisa</span></div>
+            </div>
+        </div>
+
+        <!-- Painel Central: Terminal & Interação -->
+        <div class="workspace">
+            <div class="terminal-panel">
+                <div class="panel-header">
+                    <span>TERMINAL DE EXECUÇÃO & TELEMETRIA EM TEMPO REAL</span>
+                    <span id="taskStatusBadge" style="color:var(--text-dim);">AGUARDANDO TAREFA</span>
+                </div>
+                <div class="terminal-logs" id="logsContainer">
+                    <div class="log-entry log-thought">[A.E.G.I.S. Core]: Todos os 13 agentes carregados com sucesso. Pronto para execução.</div>
+                </div>
+                <div class="input-bar">
+                    <input type="text" id="taskInput" placeholder="Descreva a tarefa que você deseja construir (ex: crie uma API em FastAPI com autenticação)..." />
+                    <button class="btn-send" onclick="sendTask()">EXECUTAR</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Direita: Pipeline DAG -->
+        <div class="panel">
+            <div class="panel-header">ESTEIRA DE EXECUÇÃO (DAG)</div>
+            <div style="padding:14px; overflow-y:auto; flex:1;">
+                <div class="stage-box" id="stage-refine"><div class="stage-title">1. Prompt Perfeito (Refinamento)</div><div style="color:var(--text-dim);">Estrutura requisitos e critérios de teste</div></div>
+                <div class="stage-box" id="stage-architecture"><div class="stage-title">2. Arquitetura (SystemArchitect)</div><div style="color:var(--text-dim);">Modela classes, pastas e SOLID</div></div>
+                <div class="stage-box" id="stage-development"><div class="stage-title">3. Engenharia (HyperDev)</div><div style="color:var(--text-dim);">Gera código-fonte tipado e modular</div></div>
+                <div class="stage-box" id="stage-testing"><div class="stage-title">4. Testes Automatizados (QASentry)</div><div style="color:var(--text-dim);">Roda pytest e validação estrita</div></div>
+                <div class="stage-box" id="stage-review"><div class="stage-title">5. Revisão de Código (CodeReviewer)</div><div style="color:var(--text-dim);">Gera REVIEW.md e analisa complexidade</div></div>
+                <div class="stage-box" id="stage-security"><div class="stage-title">6. Auditoria de Segurança (SecuritySentinel)</div><div style="color:var(--text-dim);">SAST, SHA-256 e mitigação OWASP</div></div>
+                <div class="stage-box" id="stage-executive"><div class="stage-title">7. Resumo Executivo (PrimeDirector)</div><div style="color:var(--text-dim);">Validação e entrega final</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animação do Reator Arc Reactor em Canvas
+        const canvas = document.getElementById('reactorCanvas');
+        const ctx = canvas.getContext('2d');
+        let angle = 0;
+
+        function drawReactor() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            // Anel Externo
+            ctx.beginPath();
+            ctx.arc(cx, cy, 70, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.3)';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Segmentos Giratórios
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+            for (let i = 0; i < 8; i++) {
+                ctx.rotate((Math.PI * 2) / 8);
+                ctx.beginPath();
+                ctx.rect(48, -4, 14, 8);
+                ctx.fillStyle = '#00f0ff';
+                ctx.shadowColor = '#00f0ff';
+                ctx.shadowBlur = 10;
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Núcleo Central
+            ctx.beginPath();
+            ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 240, 255, 0.15)';
+            ctx.fill();
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Brilho do Núcleo
+            ctx.beginPath();
+            ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+            ctx.fillStyle = '#00f0ff';
+            ctx.shadowBlur = 18;
+            ctx.fill();
+
+            angle += 0.02;
+            requestAnimationFrame(drawReactor);
+        }
+        drawReactor();
+
+        // Conexão WebSocket para Telemetria em Tempo Real
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${wsProtocol}//${window.location.host}/ws/telemetry`;
+        let ws;
+
+        function connectWs() {
+            ws = new WebSocket(wsUrl);
+            ws.onmessage = (event) => {
+                const msg = JSON.parse(event.data);
+                handleEvent(msg);
+            };
+            ws.onclose = () => setTimeout(connectWs, 3000);
+        }
+        connectWs();
+
+        function logToTerminal(text, type = 'log-thought') {
+            const container = document.getElementById('logsContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = text;
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleEvent(evt) {
+            if (evt.type === 'agent_thought') {
+                logToTerminal(`[${evt.data.agent}]: ${evt.data.content}`, 'log-thought');
+            } else if (evt.type === 'agent_tool_call') {
+                logToTerminal(`⚡ [${evt.data.agent}] Executando ferramenta: ${evt.data.tool}`, 'log-tool');
+            } else if (evt.type === 'pipeline_stage') {
+                document.querySelectorAll('.stage-box').forEach(el => el.classList.remove('active'));
+                const stageEl = document.getElementById(`stage-${evt.data.stage}`);
+                if (stageEl) {
+                    stageEl.classList.add('active');
+                    stageEl.classList.add('done');
+                }
+                logToTerminal(`▶ [ETAPA ${evt.data.stage.toUpperCase()}]: ${evt.data.desc}`, 'log-thought');
+            } else if (evt.type === 'pipeline_complete') {
+                logToTerminal(`✔ [A.E.G.I.S. Final]: Pipeline concluído com sucesso!`, 'log-success');
+                document.getElementById('taskStatusBadge').textContent = 'CONCLUÍDO';
+            }
+        }
+
+        async function sendTask() {
+            const input = document.getElementById('taskInput');
+            const task = input.value.trim();
+            if (!task) return;
+
+            document.getElementById('taskStatusBadge').textContent = 'PROCESSANDO...';
+            logToTerminal(`
+══════ INICIANDO TAREFA: ${task} ══════`, 'log-tool');
+            input.value = '';
+
+            try {
+                const res = await fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ task: task, mode: 'lean_dev', use_voice: true })
+                });
+                const data = await res.json();
+                logToTerminal(`Tarefa enfileirada com ID: ${data.task_id}`, 'log-thought');
+            } catch (err) {
+                logToTerminal(`Erro ao enviar tarefa: ${err}`, 'log-tool');
+            }
+        }
+
+        document.getElementById('taskInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendTask();
+        });
+    </script>
+</body>
+</html>
